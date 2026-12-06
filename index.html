@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="SHREE DEALS online shopping store">
+<title>SHREE DEALS | Online Store</title>
+<style>
+:root{--black:#111;--gray:#666;--line:#e8e8e8;--bg:#f7f7f7}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--black);background:#fff}
+header{background:#111;color:#fff;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:2px;font-size:21px}.brand small{display:block;font-size:9px;letter-spacing:4px;color:#bbb;margin-top:4px}
+header button{background:#fff;color:#111;border:0;border-radius:22px;padding:10px 15px;font-weight:bold;cursor:pointer}
+.hero{background:linear-gradient(120deg,#111,#333);color:#fff;padding:58px 7%;min-height:250px}
+.hero p{color:#ccc;max-width:470px;line-height:1.6}.hero h1{font-size:clamp(32px,6vw,56px);margin:0;letter-spacing:1px}
+.wrap{max-width:1150px;margin:auto;padding:28px 5%}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input,select{padding:12px;border:1px solid #ddd;border-radius:8px;font-size:15px;background:white}
+#search{flex:1;min-width:190px}
+.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 15px}
+.categories button{white-space:nowrap;border:1px solid #ddd;background:white;padding:9px 14px;border-radius:20px;cursor:pointer}
+.categories button.active{background:#111;color:white;border-color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px}
+.product{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.product img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee}
+.product .info{padding:12px}.product h3{font-size:15px;margin:0 0 7px}.muted{color:var(--gray);font-size:12px}
+.price{font-weight:bold;margin:9px 0}.product button,.primary{border:0;background:#111;color:white;border-radius:7px;padding:10px 12px;cursor:pointer;font-weight:bold}
+.product button{width:100%}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cart-panel{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:28px}
+.cart-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+.cart-row button{border:0;background:none;color:#b00020;cursor:pointer}
+footer{background:#111;color:#fff;text-align:center;padding:25px 15px;margin-top:40px}
+footer p{color:#bbb;font-size:13px}
+.note{background:#fff8df;border:1px solid #f0df9d;border-radius:9px;padding:12px;font-size:13px;line-height:1.5;margin:15px 0}
+.empty{color:#777;padding:24px;text-align:center}
+@media(max-width:520px){header{padding:14px 4%}.brand{font-size:17px}.hero{padding:42px 6%}.wrap{padding:22px 4%}.grid{gap:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SHREE DEALS<small>ONLINE STORE</small></div>
+  <button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">Cart (<span id="cartCount">0</span>)</button>
+</header>
+<section class="hero">
+  <p>WELCOME TO SHREE DEALS</p>
+  <h1>SHOP YOUR STYLE.</h1>
+  <p>Discover products across categories. Browse, add to cart and send your order directly to us.</p>
+</section>
+<main class="wrap">
+  <div class="section-title"><h2>Shop Products</h2><span class="muted" id="resultCount"></span></div>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
+    <select id="sort" onchange="renderProducts()"><option value="default">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select>
+  </div>
+  <div class="categories" id="categories"></div>
+  <div class="grid" id="products"></div>
+  <section class="cart-panel" id="cart">
+    <h2>Your Cart</h2>
+    <div id="cartItems" class="empty">Your cart is empty.</div>
+    <div class="section-title"><strong>Total: <span id="total">₹0</span></strong><button class="primary" onclick="checkout()">Order on WhatsApp</button></div>
+    <div class="note">Demo store: replace the sample products, prices and WhatsApp number with your own details before sharing this website. Orders are requests; confirm stock, delivery charges and payment safely with the customer.</div>
+  </section>
+</main>
+<footer><strong>SHREE DEALS</strong><p>All-in-One Online Shopping Store</p><p>© 2026 SHREE DEALS. All rights reserved.</p></footer>
+<script>
+const WHATSAPP_NUMBER = "917666372474"; // Replace with your WhatsApp number, including country code.
+const categories = ["All","Fashion","Electronics","Home","Beauty","Accessories","Other"];
+const products = [
+ {id:1,name:"Classic T-Shirt",category:"Fashion",price:499,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600"},
+ {id:2,name:"Everyday Sneakers",category:"Fashion",price:1299,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+ {id:3,name:"Wireless Headphones",category:"Electronics",price:1599,image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"},
+ {id:4,name:"Minimal Wrist Watch",category:"Accessories",price:999,image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"},
+ {id:5,name:"Desk Lamp",category:"Home",price:799,image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600"},
+ {id:6,name:"Everyday Backpack",category:"Accessories",price:899,image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600"}
+];
+let selectedCategory="All", cart=[];
+function money(n){return "₹"+n.toLocaleString("en-IN")}
+function renderCategories(){
+ document.getElementById("categories").innerHTML=categories.map(c=>`<button class="${c===selectedCategory?'active':''}" onclick="selectCategory('${c}')">${c}</button>`).join("");
+}
+function selectCategory(c){selectedCategory=c;renderCategories();renderProducts()}
+function renderProducts(){
+ let q=document.getElementById("search").value.toLowerCase(), sort=document.getElementById("sort").value;
+ let list=products.filter(p=>(selectedCategory==="All"||p.category===selectedCategory)&&(p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)));
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ document.getElementById("resultCount").textContent=list.length+" products";
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/600x600?text=SHREE+DEALS'"><div class="info"><div class="muted">${p.category}</div><h3>${p.name}</h3><div class="price">${money(p.price)}</div><button onclick="addToCart(${p.id})">Add to Cart</button></div></article>`).join(""):'<div class="empty">No products found. Try another search.</div>';
+}
+function addToCart(id){let item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});renderCart()}
+function removeFromCart(id){cart=cart.filter(x=>x.id!==id);renderCart()}
+function renderCart(){
+ let count=cart.reduce((s,x)=>s+x.qty,0),total=0;
+ document.getElementById("cartCount").textContent=count;
+ document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>{let p=products.find(p=>p.id===x.id);total+=p.price*x.qty;return `<div class="cart-row"><span>${p.name} × ${x.qty} — ${money(p.price*x.qty)}</span><button onclick="removeFromCart(${x.id})">Remove</button></div>`}).join(""):'<div class="empty">Your cart is empty.</div>';
+ document.getElementById("total").textContent=money(total);
+}
+function checkout(){
+ if(!cart.length){alert("Please add a product to your cart first.");return}
+ if(WHATSAPP_NUMBER.includes("X")){alert("Website setup needed: add your WhatsApp number in the code before taking orders.");return}
+ let lines=cart.map(x=>{let p=products.find(p=>p.id===x.id);return `${p.name} x ${x.qty} = ${money(p.price*x.qty)}`});
+ let total=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);
+ let msg="Hello SHREE DEALS, I want to place an order:%0A"+encodeURIComponent(lines.join("\n"))+"%0ATotal: "+encodeURIComponent(money(total));
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank");
+}
+renderCategories();renderProducts();renderCart();
+</script>
+</body>
+</html>
